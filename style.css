@@ -14,7 +14,7 @@ html {
 body {
   font-family: 'Press Start 2P', sans-serif;
   color: #eee;
-  background-color: #222;
+  background-color: #0f1571;
   /* background-color: #60b347; */
 }
 
@@ -69,12 +69,13 @@ h1 {
   transform: translate(-50%, 50%);
 }
 
+
 .between {
   font-size: 1.4rem;
-  position: absolute;
-  top: 2rem;
-  right: 2rem;
+  margin-top: 1rem;
+  color: #ccc;
 }
+
 
 .again {
   position: absolute;
@@ -110,10 +111,11 @@ h1 {
 }
 
 .message {
-  margin-bottom: 8rem;
-  height: 3rem;
+  margin-bottom: 1.2rem;
+  height: auto;
 }
 
 .label-score {
   margin-bottom: 2rem;
+  margin-top: 3rem;
 }
