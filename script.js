@@ -196,6 +196,7 @@ document.querySelector('.left').addEventListener('submit', function (e) {
       recordGame(false);
       document.querySelector('.score').textContent = 0;
       document.querySelector('.number').textContent = secretNumber;
+      document.querySelector('body').style.backgroundColor = '#c62828';
       document.querySelector('.number').style.width = '30rem';
       setGameOver(true);
     }
@@ -225,7 +226,7 @@ const startNewGame = function () {
   document.querySelector('.result').textContent = '';
   document.querySelector('.range').hidden = !levels[level].showRange;
   updateRange();
-  // Clear the winning styles so the page goes back to the ones in style.css
+  // Clear the win or loss styles so the page goes back to the ones in style.css
   document.querySelector('body').style.backgroundColor = '';
   document.querySelector('.number').style.width = '';
   setGameOver(false);
