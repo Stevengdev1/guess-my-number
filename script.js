@@ -45,6 +45,53 @@ const addToHistory = function (guess, result) {
   document.querySelector('.history').append(item);
 };
 
+// Count the guesses a perfect player needs to find the secret number.
+// They always guess the middle of the numbers left (binary search).
+const countPerfectGuesses = function (secret, max) {
+  let low = 1;
+  let high = max;
+  let count = 1;
+  let middle = Math.floor((low + high) / 2);
+
+  while (middle !== secret) {
+    if (middle > secret) high = middle - 1;
+    else low = middle + 1;
+
+    middle = Math.floor((low + high) / 2);
+    count++;
+  }
+
+  return count;
+};
+
+const formatGuesses = function (count) {
+  return count === 1 ? '1 guess' : `${count} guesses`;
+};
+
+// Compare the finished game with the perfect player
+const showResult = function (hasWon) {
+  const perfect = countPerfectGuesses(secretNumber, maxNumber);
+  const allowed = levels[level].guesses;
+  // The score drops by 1 for each wrong guess, then add the winning guess
+  const used = allowed - score + 1;
+  let verdict;
+
+  if (hasWon) {
+    if (used < perfect) verdict = 'You beat perfect play!';
+    else if (used === perfect) verdict = 'You matched perfect play!';
+    else verdict = `You were ${formatGuesses(used - perfect)} behind`;
+  } else {
+    verdict =
+      perfect > allowed ? 'Perfect play loses too!' : 'This one was winnable!';
+  }
+
+  document.querySelector('.result').textContent = [
+    `You: ${hasWon ? formatGuesses(used) : 'out of guesses'}`,
+    `Perfect player: ${formatGuesses(perfect)}`,
+    verdict,
+  ].join('\n');
+};
+
 // Runs when the player clicks Check! or presses Enter
 document.querySelector('.left').addEventListener('submit', function (e) {
   // Stop the browser from reloading the page
@@ -71,6 +118,7 @@ document.querySelector('.left').addEventListener('submit', function (e) {
     lowest = guess;
     highest = guess;
     updateRange();
+    showResult(true);
     document.querySelector('.number').textContent = secretNumber;
     document.querySelector('body').style.backgroundColor = '#60b347';
     document.querySelector('.number').style.width = '30rem';
@@ -98,6 +146,7 @@ document.querySelector('.left').addEventListener('submit', function (e) {
       document.querySelector('.score').textContent = score;
     } else {
       displayMessage('💥 You lost the game!');
+      showResult(false);
       document.querySelector('.score').textContent = 0;
       document.querySelector('.number').textContent = secretNumber;
       document.querySelector('.number').style.width = '30rem';
@@ -123,6 +172,7 @@ const startNewGame = function () {
   document.querySelector('.guess').value = '';
   document.querySelector('.guess').max = maxNumber;
   document.querySelector('.history').textContent = '';
+  document.querySelector('.result').textContent = '';
   document.querySelector('.range').hidden = !levels[level].showRange;
   updateRange();
   // Clear the winning styles so the page goes back to the ones in style.css

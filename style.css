@@ -163,6 +163,17 @@ h1 {
   font-size: 1.4rem;
 }
 
+/* YOU VS. THE PERFECT PLAYER */
+.result {
+  margin-top: 2rem;
+  font-size: 1.4rem;
+  line-height: 2.4rem;
+  /* Keep room for three lines so the page doesn't jump when a game ends */
+  min-height: 7.2rem;
+  /* Show each line of the result on its own row */
+  white-space: pre-line;
+}
+
 /* GUESS HISTORY */
 .history {
   display: flex;
@@ -200,7 +211,8 @@ h1 {
   }
 
   .between,
-  .range-text {
+  .range-text,
+  .result {
     font-size: min(1.4rem, 3.4vw);
   }
 
