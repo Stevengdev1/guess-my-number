@@ -1,10 +1,19 @@
 'use strict';
 
-const maxNumber = 20;
+const levels = {
+  easy: { maxNumber: 20, guesses: 5 },
+  medium: { maxNumber: 100, guesses: 7 },
+  hard: { maxNumber: 500, guesses: 8 },
+};
 
-let secretNumber = Math.trunc(Math.random() * maxNumber) + 1;
-let score = 20;
-let highscore = 0;
+// Each level keeps its own highscore
+const highscores = { easy: 0, medium: 0, hard: 0 };
+
+// These are set by startNewGame()
+let level;
+let maxNumber;
+let secretNumber;
+let score;
 
 const displayMessage = function (message) {
   document.querySelector('.message').textContent = message;
@@ -43,9 +52,9 @@ document.querySelector('.left').addEventListener('submit', function (e) {
     document.querySelector('.number').style.width = '30rem';
     setGameOver(true);
 
-    if (score > highscore) {
-      highscore = score;
-      document.querySelector('.highscore').textContent = highscore;
+    if (score > highscores[level]) {
+      highscores[level] = score;
+      document.querySelector('.highscore').textContent = score;
     }
 
     // When guess is wrong
@@ -58,20 +67,35 @@ document.querySelector('.left').addEventListener('submit', function (e) {
       displayMessage('💥 You lost the game!');
       document.querySelector('.score').textContent = 0;
       document.querySelector('.number').textContent = secretNumber;
+      document.querySelector('.number').style.width = '30rem';
       setGameOver(true);
     }
   }
 });
 
-document.querySelector('.again').addEventListener('click', function () {
-  score = 20;
+const startNewGame = function () {
+  level = document.querySelector('.level').value;
+  maxNumber = levels[level].maxNumber;
+  score = levels[level].guesses;
   secretNumber = Math.trunc(Math.random() * maxNumber) + 1;
+
   displayMessage('Start guessing...');
+  document.querySelector('.between').textContent =
+    `(1 to ${maxNumber} in ${score} guesses)`;
   document.querySelector('.score').textContent = score;
+  document.querySelector('.highscore').textContent = highscores[level];
   document.querySelector('.number').textContent = '?';
   document.querySelector('.guess').value = '';
+  document.querySelector('.guess').max = maxNumber;
   // Clear the winning styles so the page goes back to the ones in style.css
   document.querySelector('body').style.backgroundColor = '';
   document.querySelector('.number').style.width = '';
   setGameOver(false);
-});
+};
+
+document.querySelector('.again').addEventListener('click', startNewGame);
+
+// Changing the level starts a new game
+document.querySelector('.level').addEventListener('change', startNewGame);
+
+startNewGame();
