@@ -6,14 +6,32 @@ const levels = {
   hard: { maxNumber: 500, guesses: 8, showRange: false },
 };
 
-// Each level keeps its own highscore
-const highscores = { easy: 0, medium: 0, hard: 0 };
+// Get the saved stats, or start from 0 if nothing is saved yet
+const loadStats = function () {
+  let saved = {};
+
+  try {
+    saved = JSON.parse(localStorage.getItem('guessMyNumberStats')) ?? {};
+  } catch {
+    // Saved data is broken or storage is blocked, so start fresh
+  }
+
+  const loaded = {};
+  for (const name of Object.keys(levels)) {
+    loaded[name] = { highscore: 0, streak: 0, bestStreak: 0, ...saved[name] };
+  }
+  return loaded;
+};
+
+// Each level keeps its own highscore and win streak
+const stats = loadStats();
 
 // These are set by startNewGame()
 let level;
 let maxNumber;
 let secretNumber;
 let score;
+let isGameOver = true;
 // The lowest and highest numbers the secret could still be
 let lowest;
 let highest;
@@ -24,8 +42,40 @@ const displayMessage = function (message) {
 
 // Lock the input and Check button when a game ends, unlock them for a new one
 const setGameOver = function (isOver) {
+  isGameOver = isOver;
   document.querySelector('.guess').disabled = isOver;
   document.querySelector('.check').disabled = isOver;
+};
+
+const showStats = function () {
+  const { highscore, streak, bestStreak } = stats[level];
+  document.querySelector('.highscore').textContent = highscore;
+  document.querySelector('.streak').textContent = streak;
+  document.querySelector('.best-streak').textContent = bestStreak;
+};
+
+const saveStats = function () {
+  try {
+    localStorage.setItem('guessMyNumberStats', JSON.stringify(stats));
+  } catch {
+    // Storage is blocked or full, so the stats only last until a refresh
+  }
+};
+
+// Update the highscore and streak when a game ends, then save them
+const recordGame = function (hasWon) {
+  const current = stats[level];
+
+  if (hasWon) {
+    current.highscore = Math.max(current.highscore, score);
+    current.streak++;
+    current.bestStreak = Math.max(current.bestStreak, current.streak);
+  } else {
+    current.streak = 0;
+  }
+
+  showStats();
+  saveStats();
 };
 
 // Move and resize the bar to cover only the numbers still possible
@@ -123,11 +173,7 @@ document.querySelector('.left').addEventListener('submit', function (e) {
     document.querySelector('body').style.backgroundColor = '#60b347';
     document.querySelector('.number').style.width = '30rem';
     setGameOver(true);
-
-    if (score > highscores[level]) {
-      highscores[level] = score;
-      document.querySelector('.highscore').textContent = score;
-    }
+    recordGame(true);
 
     // When guess is wrong
   } else if (guess !== secretNumber) {
@@ -147,6 +193,7 @@ document.querySelector('.left').addEventListener('submit', function (e) {
     } else {
       displayMessage('💥 You lost the game!');
       showResult(false);
+      recordGame(false);
       document.querySelector('.score').textContent = 0;
       document.querySelector('.number').textContent = secretNumber;
       document.querySelector('.number').style.width = '30rem';
@@ -156,6 +203,9 @@ document.querySelector('.left').addEventListener('submit', function (e) {
 });
 
 const startNewGame = function () {
+  // Quitting after a wrong guess counts as a loss, so it ends the streak
+  if (!isGameOver && score < levels[level].guesses) recordGame(false);
+
   level = document.querySelector('.level').value;
   maxNumber = levels[level].maxNumber;
   score = levels[level].guesses;
@@ -167,7 +217,7 @@ const startNewGame = function () {
   document.querySelector('.between').textContent =
     `(1 to ${maxNumber} in ${score} guesses)`;
   document.querySelector('.score').textContent = score;
-  document.querySelector('.highscore').textContent = highscores[level];
+  showStats();
   document.querySelector('.number').textContent = '?';
   document.querySelector('.guess').value = '';
   document.querySelector('.guess').max = maxNumber;

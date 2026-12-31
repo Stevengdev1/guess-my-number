@@ -25,7 +25,9 @@ header {
 }
 
 main {
-  height: 65vh;
+  min-height: 65vh;
+  /* Keep the content clear of the number box above */
+  padding-top: 6.5rem;
   color: #eee;
   display: flex;
   align-items: center;
@@ -134,7 +136,11 @@ h1 {
 
 .label-score {
   margin-bottom: 2rem;
-  margin-top: 3rem;
+  margin-top: 2rem;
+}
+
+.label-streak {
+  margin-top: 2rem;
 }
 
 /* RANGE BAR */
@@ -194,13 +200,15 @@ h1 {
   font-size: 1.1rem;
 }
 
-/* TABLETS AND PHONES: stack the two columns */
+/* TABLETS AND PHONES: stack the two columns and tighten the spacing so a
+   whole game fits on a phone screen */
 @media (max-width: 65em) {
   header {
-    min-height: 24rem;
+    height: 17rem;
   }
 
   h1 {
+    top: 10rem;
     font-size: min(4rem, 5.5vw);
   }
 
@@ -210,34 +218,90 @@ h1 {
     padding: 1.5rem;
   }
 
+  .number {
+    font-size: 4rem;
+    padding: 2rem 0;
+  }
+
+  .guess {
+    font-size: 3.6rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .check {
+    padding: 1.5rem 3rem;
+  }
+
   .between,
   .range-text,
   .result {
     font-size: min(1.4rem, 3.4vw);
   }
 
+  .message {
+    margin-bottom: 0.4rem;
+  }
+
+  .between {
+    margin-top: 0;
+  }
+
   .range {
-    margin-left: auto;
-    margin-right: auto;
+    width: 100%;
+    margin-top: 1.2rem;
+  }
+
+  .range-text {
+    margin-top: 0.8rem;
+  }
+
+  .label-score {
+    margin: 1.4rem 0;
+  }
+
+  .history {
+    margin: 1.5rem auto 0;
   }
 
   main {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 4rem;
-    height: auto;
-    padding: 10rem 2rem 4rem;
-  }
-
-  .left,
-  .right {
-    width: 100%;
-  }
-
-  /* Show the message and score above the input, so the phone keyboard doesn't cover them */
-  .right {
-    order: -1;
-    font-size: min(2rem, 3.8vw);
     text-align: center;
+    padding: 5rem 2rem 2rem;
+  }
+
+  /* Lay out the items inside .right directly in main, so they can go
+     above and below the number box */
+  .right {
+    display: contents;
+    font-size: min(2rem, 3.8vw);
+  }
+
+  /* Order: message, bar, score and result, then the number box, then stats */
+  .left {
+    order: 1;
+    width: 100%;
+    margin: 0 0 1.5rem;
+  }
+
+  .label-highscore,
+  .label-streak {
+    order: 2;
+  }
+
+  .label-streak {
+    margin-top: 1rem;
+  }
+
+  .result {
+    min-height: 0;
+    margin: 0;
+    line-height: 2rem;
+  }
+
+  /* Only add space under the result once a game has ended */
+  .result:not(:empty) {
+    margin-bottom: 1.4rem;
   }
 }
