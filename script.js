@@ -1,6 +1,8 @@
 'use strict';
 
-let secretNumber = Math.trunc(Math.random() * 20) + 1;
+const maxNumber = 20;
+
+let secretNumber = Math.trunc(Math.random() * maxNumber) + 1;
 let score = 20;
 let highscore = 0;
 
@@ -14,13 +16,24 @@ const setGameOver = function (isOver) {
   document.querySelector('.check').disabled = isOver;
 };
 
-document.querySelector('.check').addEventListener('click', function () {
-  const guess = Number(document.querySelector('.guess').value);
-  console.log(guess, typeof guess);
+// Runs when the player clicks Check! or presses Enter
+document.querySelector('.left').addEventListener('submit', function (e) {
+  // Stop the browser from reloading the page
+  e.preventDefault();
+
+  const input = document.querySelector('.guess');
+  const guess = Number(input.value);
+
+  // Highlight the old guess so the next one replaces it
+  input.select();
 
   // When there is no input
-  if (!guess) {
+  if (input.value === '') {
     displayMessage('⛔️ No number!');
+
+    // When the guess is out of range or not a whole number
+  } else if (!Number.isInteger(guess) || guess < 1 || guess > maxNumber) {
+    displayMessage(`⛔️ Whole numbers 1-${maxNumber}!`);
 
     // When player wins
   } else if (guess === secretNumber) {
@@ -52,7 +65,7 @@ document.querySelector('.check').addEventListener('click', function () {
 
 document.querySelector('.again').addEventListener('click', function () {
   score = 20;
-  secretNumber = Math.trunc(Math.random() * 20) + 1;
+  secretNumber = Math.trunc(Math.random() * maxNumber) + 1;
   displayMessage('Start guessing...');
   document.querySelector('.score').textContent = score;
   document.querySelector('.number').textContent = '?';
