@@ -8,6 +8,12 @@ const displayMessage = function (message) {
   document.querySelector('.message').textContent = message;
 };
 
+// Lock the input and Check button when a game ends, unlock them for a new one
+const setGameOver = function (isOver) {
+  document.querySelector('.guess').disabled = isOver;
+  document.querySelector('.check').disabled = isOver;
+};
+
 document.querySelector('.check').addEventListener('click', function () {
   const guess = Number(document.querySelector('.guess').value);
   console.log(guess, typeof guess);
@@ -22,6 +28,7 @@ document.querySelector('.check').addEventListener('click', function () {
     document.querySelector('.number').textContent = secretNumber;
     document.querySelector('body').style.backgroundColor = '#60b347';
     document.querySelector('.number').style.width = '30rem';
+    setGameOver(true);
 
     if (score > highscore) {
       highscore = score;
@@ -37,6 +44,8 @@ document.querySelector('.check').addEventListener('click', function () {
     } else {
       displayMessage('💥 You lost the game!');
       document.querySelector('.score').textContent = 0;
+      document.querySelector('.number').textContent = secretNumber;
+      setGameOver(true);
     }
   }
 });
@@ -48,6 +57,8 @@ document.querySelector('.again').addEventListener('click', function () {
   document.querySelector('.score').textContent = score;
   document.querySelector('.number').textContent = '?';
   document.querySelector('.guess').value = '';
-  document.querySelector('body').style.backgroundColor = '#222';
-  document.querySelector('.number').style.width = '15rem';
+  // Clear the winning styles so the page goes back to the ones in style.css
+  document.querySelector('body').style.backgroundColor = '';
+  document.querySelector('.number').style.width = '';
+  setGameOver(false);
 });

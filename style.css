@@ -109,6 +109,16 @@ h1 {
   background-color: #ccc;
 }
 
+.btn:disabled,
+.guess:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover {
+  background-color: #eee;
+}
+
 .message {
   margin-bottom: 1.2rem;
   height: auto;
